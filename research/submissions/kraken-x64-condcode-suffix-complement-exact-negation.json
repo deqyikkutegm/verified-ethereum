@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken x86-64 condcode suffix complement frontier: every accepted jcc/setcc/cmovcc suffix has an accepted suffix negating CondCode.interp exactly (formal)",
+  "claim": "For every string s and condition code cc, if the pinned Kraken x86-64 parser suffix evaluator Kraken.X64.Parser.evalCondCode? accepts s as cc, then there is a string t that the same evaluator accepts as a code whose CondCode.interp is the exact Boolean negation of cc.interp at every StatusFlags. The accepted suffix language has 30 aliases for the 16 codes (z/e, nz/ne, b/c/nae, ae/nc/nb, a/nbe, be/na, p/pe, np/po, l/nge, ge/nl, le/ng, g/nle, plus o/no/s/ns), and negation closure is not the naive n-prefix: nae, nbe, nge and nle have no n-prefixed complement in the language, so their complements must switch alias family (nae to ae, nbe to be, nge to ge, nle to le). This is the suffix-level complement law behind inverting a parsed jcc/setcc/cmovcc condition without leaving the parser's accepted mnemonic language.",
+  "novelty": "First complement-closure statement for the pinned Kraken.X64.Parser.evalCondCode? suffix language tied to CondCode.interp semantics: upstream defines the 30-alias evaluator and the 16-code flag semantics separately, with no theorem that an accepted suffix can be complemented inside the accepted language, and no record that the n-prefix rule fails exactly on the nae/nbe/nge/nle alias forms. The single existential statement covers every accepted suffix and every flag state with exact negation, no hypotheses.",
+  "prior_art": [
+    {
+      "reference": "Kraken.X64.Parser.evalCondCode? / evalCondCodeSuffix / evalCmovSuffix (pinned upstream, Kraken@6930e39c, Kraken/X64/Parser/Elab.lean)",
+      "relationship": "The suffix evaluator and its two callers for setcc/jcc and cmovcc mnemonics. Upstream gives no complement or negation-closure property of the accepted suffix language; this submission proves every accepted suffix has an accepted exact-negation suffix."
+    },
+    {
+      "reference": "CondCode.interp (pinned upstream, Kraken@6930e39c, Kraken/X64/Semantics.lean)",
+      "relationship": "Flag semantics of the 16 condition codes. Upstream states no pairing of codes by negation and nothing about parser suffixes; here interp is the semantic side of the complement law."
+    },
+    {
+      "reference": "Kraken x86-64 CondCode complement frontier PR #4550 (closed)",
+      "relationship": "Complementary condition codes are exact negations at the code level. Different object: it does not mention the parser suffix language evalCondCode?, its 30 aliases, or that complementing a parsed mnemonic suffix stays inside the accepted language (and fails by naive n-prefixing on nae/nbe/nge/nle)."
+    }
+  ],
+  "research_direction": "Exact complement closure of the Kraken x86-64 condition-code mnemonic suffix language against CondCode.interp flag semantics.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup fresh 2026-12-27: GitHub search MuncleUscles/verified-ethereum is:pr evalCondCode total 0, condcode suffix complement total 0, jcc suffix Kraken total 0, Kraken.X64.Parser.Elab total 0; CondCode.interp total 23 (nearest #4550 code-level complement, distinguished in prior_art). Research slug kraken-x64-condcode-suffix-complement-exact-negation: submissions and artifacts JSON both 404 on research. Upstream read at Kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/X64/Parser/Elab.lean, Kraken/X64/Syntax.lean, Kraken/X64/Semantics.lean via GitHub API contents; Kraken.X64.Parser.Elab is public-imported by Kraken.X64.Parser, which the Kraken root module public-imports, and Kraken.X64.Semantics is public-imported by the root, so both modules are in the built import closure (unlike Kraken.Fuzzer). Local Lean 4.36 compile of stub-transcribed pinned definitions exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-x64-condcode-suffix-complement-exact-negation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/kraken-x64-condcode-suffix-complement-exact-negation.json against the pinned verified-ethereum policy; locally, assemble stub+source and compile with Lean 4.36, then #print axioms Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEa638907C9eC408546aE074B2E933b08268D7f27",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact complement closure of the pinned Kraken x86-64 condcode suffix language against CondCode.interp in Lean 4.36; the statement and proof are original to this submission."
+  },
+  "limitations": "The complement is existential: the statement does not name a complement function on suffixes, and several accepted complements exist for most aliases. It covers exactly the suffix strings evalCondCode? accepts (lowercase aliases only; the evaluator does no case folding), not full mnemonic parsing, width suffixes, or cmovcc width validation. Local compile used stub-transcribed pinned definitions (CondCode, StatusFlags, CondCode.interp, evalCondCode? verbatim); the trusted check recompiles against the real pinned imports. The proof uses the wildcard equation lemma evalCondCode?.eq_31 of the pinned literal-pattern definition to close the non-alias case."
+}
